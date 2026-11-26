@@ -1,0 +1,866 @@
+{
+  "passport": {
+    "document_name": "requirements.md",
+    "run_date": "2026-11-26 15:46:42",
+    "agent_version": "SpecGuard AI v1.0.0 (git: bcchub-fintech-2026)",
+    "primary_model": "GEMINI:gemini-2.5-flash",
+    "secondary_model": "GEMINI:gemini-1.5-pro",
+    "consensus_mode": "Dual-Agent Multi-Perspective Review (QA Lead + FinTech Architect + Judge)"
+  },
+  "registry": [
+    {
+      "id": "REQ-001",
+      "original_id": null,
+      "section": "Дизайн процесса UI",
+      "text": "Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить». При ошибке ввода сообщение появляется под полем.",
+      "summary": "[Дизайн процесса UI] Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», с...",
+      "req_type": "process"
+    },
+    {
+      "id": "REQ-002",
+      "original_id": null,
+      "section": "BPMN схема процесса",
+      "text": "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение.",
+      "summary": "[BPMN схема процесса] Проведение покупки → пересчёт расходов → проверка порога → при достижении отправ...",
+      "req_type": "process"
+    },
+    {
+      "id": "REQ-003",
+      "original_id": "Ф-1",
+      "section": "Функциональные требования",
+      "text": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию уведомление выключено.",
+      "summary": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию у...",
+      "req_type": "functional"
+    },
+    {
+      "id": "REQ-004",
+      "original_id": "Ф-2",
+      "section": "Функциональные требования",
+      "text": "Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возврат уменьшает расходы месяца исходной покупки. Переводы и снятие наличных исключаются.",
+      "summary": "Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возвра...",
+      "req_type": "functional"
+    },
+    {
+      "id": "REQ-005",
+      "original_id": "Ф-3",
+      "section": "Функциональные требования",
+      "text": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. На карту приходится максимум один такой push за календарный месяц.",
+      "summary": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. ...",
+      "req_type": "functional"
+    },
+    {
+      "id": "REQ-006",
+      "original_id": "Ф-4",
+      "section": "Функциональные требования",
+      "text": "При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.",
+      "summary": "При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижени...",
+      "req_type": "functional"
+    },
+    {
+      "id": "REQ-007",
+      "original_id": null,
+      "section": "Sequence Diagram",
+      "text": "Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: получить порог карты. Сервис расходов → push: передать последние четыре цифры карты и сумму при достижении порога.",
+      "summary": "[Sequence Diagram] Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: по...",
+      "req_type": "process"
+    },
+    {
+      "id": "REQ-008",
+      "original_id": "НФТ",
+      "section": "Нефункциональные требования",
+      "text": "Сервис передаёт push на отправку в течение минуты после получения события.",
+      "summary": "[Нефункциональные требования] Сервис передаёт push на отправку в течение минуты после получения события....",
+      "req_type": "non_functional"
+    },
+    {
+      "id": "REQ-009",
+      "original_id": "DATA",
+      "section": "Требования к данным",
+      "text": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.",
+      "summary": "[Требования к данным] Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиын...",
+      "req_type": "data_model"
+    },
+    {
+      "id": "REQ-010",
+      "original_id": "INT",
+      "section": "Требования к интеграции",
+      "text": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог.",
+      "summary": "[Требования к интеграции] Приложение читает и сохраняет настройки через дочерний документ «Уведомление о р...",
+      "req_type": "integration"
+    },
+    {
+      "id": "REQ-011",
+      "original_id": "API-SPEC",
+      "section": "Общие параметры",
+      "text": "| **REST type** | GET |\n| **Authorization** | Bearer, сессия владельца карты |\n| **Controller** | AlertsController |\n| **URL type** | Dev / Prod |\n| **Request URL** | Dev: `/alerts/saveLimit` . Prod: — |\n| **CURL** | `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'` |\n| **Swagger** | — |\n| **Gitlab project** | Учебный контур |\n| **Framework** | Учебный контур |\n| **Author** | Школа тестирования |\n| **Developer** | Команда практикума |",
+      "summary": "Спецификация API: | **REST type** | GET |",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-012",
+      "original_id": "API-LOGIC-1",
+      "section": "Логика работы метода",
+      "text": "Проверить пользовательскую сессию.",
+      "summary": "Логика API: Проверить пользовательскую сессию.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-013",
+      "original_id": "API-LOGIC-2",
+      "section": "Логика работы метода",
+      "text": "Проверить принадлежность карты клиенту.",
+      "summary": "Логика API: Проверить принадлежность карты клиенту.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-014",
+      "original_id": "API-LOGIC-3",
+      "section": "Логика работы метода",
+      "text": "Проверить сумму и переключатель.",
+      "summary": "Логика API: Проверить сумму и переключатель.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-015",
+      "original_id": "API-LOGIC-4",
+      "section": "Логика работы метода",
+      "text": "Заменить настройку и вернуть результат сохранения.",
+      "summary": "Логика API: Заменить настройку и вернуть результат сохранения.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-016",
+      "original_id": "API-LOGIC-5",
+      "section": "Логика работы метода",
+      "text": "При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+      "summary": "Логика API: При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-017",
+      "original_id": "HTTP-200",
+      "section": "Статусы",
+      "text": "**200.** Ответ в случае успешного выполнения метода.",
+      "summary": "HTTP Статус 200: Ответ в случае успешного выполнения метода.",
+      "req_type": "api_contract"
+    },
+    {
+      "id": "REQ-018",
+      "original_id": "HTTP-400",
+      "section": "Статусы",
+      "text": "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+      "summary": "HTTP Статус 400: Ответ в случае, если параметры запроса заполнены неверно.",
+      "req_type": "api_contract"
+    }
+  ],
+  "item_results": [
+    {
+      "requirement_id": "REQ-001",
+      "original_id": null,
+      "summary": "[Дизайн процесса UI] Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», с...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-002",
+      "original_id": null,
+      "summary": "[BPMN схема процесса] Проведение покупки → пересчёт расходов → проверка порога → при достижении отправ...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-003",
+      "original_id": "Ф-1",
+      "summary": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию у...",
+      "status": "WARN",
+      "overall_score": 6.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [
+        {
+          "defect_id": "DEF-QA-REQ-003-1",
+          "requirement_id": "REQ-003",
+          "severity": "MAJOR",
+          "criterion": "Unambiguous / Complete",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5 (Completeness)",
+          "quote": "Держатель активной карты KZT задаёт целый порог",
+          "description": "Не указано поведение при наличии нескольких карт у клиента (порог на каждую карту отдельно или суммарный по клиенту). Не описано, что происходит при смене статуса карты на неактивную/заблокированную.",
+          "recommendation": "Явно указать: лимит задается индивидуально для каждого card_id. При блокировке карты подписка на уведомления приостанавливается.",
+          "proposed_fix": null
+        }
+      ],
+      "bdd_scenarios": [
+        "Given у клиента есть активная карта KZT\nWhen клиент вводит порог 50 000 ₸\nThen порог сохраняется и переключатель становится активным",
+        "Given у клиента есть активная карта KZT\nWhen клиент вводит порог 500 ₸ (менее 1 000)\nThen система выдает ошибку валидации границы"
+      ]
+    },
+    {
+      "requirement_id": "REQ-004",
+      "original_id": "Ф-2",
+      "summary": "Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возвра...",
+      "status": "FAIL",
+      "overall_score": 4.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [
+        {
+          "defect_id": "DEF-QA-REQ-004-1",
+          "requirement_id": "REQ-004",
+          "severity": "CRITICAL",
+          "criterion": "Verifiable / Feasible",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5 (Feasibility & Verifiability)",
+          "quote": "Возврат уменьшает расходы месяца исходной покупки",
+          "description": "Не специфицирован межмесячный возврат: если покупка была 31 января, а возврат пришел 5 февраля, пересчитывается ли закрытый январь? Что происходит со счетчиком пуша января, если сумма снова опустилась ниже порога?",
+          "recommendation": "Специфицировать правило: возвраты прошлых периодов либо уменьшают текущий месяц, либо пересчитывают прошлый месяц без повторной отправки уведомлений.",
+          "proposed_fix": null
+        }
+      ],
+      "bdd_scenarios": [
+        "Given покупка на 5 000 ₸ совершена 31 января в 23:58 по времени Алматы\nWhen наступает 1 февраля\nThen эта покупка учитывается в расходах января"
+      ]
+    },
+    {
+      "requirement_id": "REQ-005",
+      "original_id": "Ф-3",
+      "summary": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. ...",
+      "status": "FAIL",
+      "overall_score": 4.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 4,
+          "status": "FAIL",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [
+        {
+          "defect_id": "DEF-QA-REQ-005-1",
+          "requirement_id": "REQ-005",
+          "severity": "CRITICAL",
+          "criterion": "Consistent",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.6 (Consistency)",
+          "quote": "На карту приходится максимум один такой push за календарный месяц.",
+          "description": "Прямое противоречие с требованием Ф-4: Ф-4 гласит, что при смене порога следующее достижение вызывает push независимо от истории. Если клиент уже получил push и повысил порог, получит ли он второй push?",
+          "recommendation": "Устранить конфликт: уточнить в Ф-3 формулировку: 'максимум один push за месяц при неизменном пороге'.",
+          "proposed_fix": null
+        }
+      ],
+      "bdd_scenarios": [
+        "Given расходы 49 000 ₸ при пороге 50 000 ₸\nWhen совершается покупка на 2 000 ₸ (расход 51 000 ₸)\nThen отправляется ровно один push"
+      ]
+    },
+    {
+      "requirement_id": "REQ-006",
+      "original_id": "Ф-4",
+      "summary": "При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижени...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-007",
+      "original_id": null,
+      "summary": "[Sequence Diagram] Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: по...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-008",
+      "original_id": "НФТ",
+      "summary": "[Нефункциональные требования] Сервис передаёт push на отправку в течение минуты после получения события....",
+      "status": "WARN",
+      "overall_score": 6.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 6,
+          "status": "WARN",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [
+        {
+          "defect_id": "DEF-QA-REQ-008-1",
+          "requirement_id": "REQ-008",
+          "severity": "MAJOR",
+          "criterion": "Verifiable",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5 (Verifiability)",
+          "quote": "Сервис передаёт push на отправку в течение минуты после получения события.",
+          "description": "Непроверяемое нефункциональное требование: не указан процентиль SLA (например, 99.9% событий), не описано поведение при недоступности push-шлюза (retry policy, DLQ).",
+          "recommendation": "Сформулировать: 'Время от получения события процессинга до вызова API push-сервиса <= 5 сек для 99.5% транзакций. При недоступности push-шлюза — повтор с экспоненциальным backoff до 3 раз'.",
+          "proposed_fix": null
+        }
+      ],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-009",
+      "original_id": "DATA",
+      "summary": "[Требования к данным] Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиын...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-010",
+      "original_id": "INT",
+      "summary": "[Требования к интеграции] Приложение читает и сохраняет настройки через дочерний документ «Уведомление о р...",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-011",
+      "original_id": "API-SPEC",
+      "summary": "Спецификация API: | **REST type** | GET |",
+      "status": "FAIL",
+      "overall_score": 3.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [
+        {
+          "defect_id": "DEF-ARCH-REQ-011-1",
+          "requirement_id": "REQ-011",
+          "severity": "CRITICAL",
+          "criterion": "Architectural Integrity / REST RFC 7231",
+          "standard_reference": "RFC 7231 Section 4.2.1 (Safe Methods) & ISO/IEC/IEEE 29148:2018",
+          "quote": "REST type | GET ... Request URL: /alerts/saveLimit",
+          "description": "Грубейшее нарушение стандартов REST API: метод GET объявлен для изменения данных (сохранения порога). GET-запросы по спецификации HTTP ОБЯЗАНЫ быть безопасными (safe) и не менять состояние сервера. Изменение лимита должно производиться через POST или PUT/PATCH.",
+          "recommendation": "Изменить метод на 'PUT /api/v1/cards/{cardId}/limits' или 'POST /api/v1/cards/{cardId}/limits'.",
+          "proposed_fix": "REST type: PUT\nRequest URL: /api/v1/cards/{cardId}/alerts/limit\nRequest Body: {\"amount\": 50000, \"enabled\": true}"
+        },
+        {
+          "defect_id": "DEF-ARCH-REQ-011-2",
+          "requirement_id": "REQ-011",
+          "severity": "CRITICAL",
+          "criterion": "FinTech Security & PCI DSS",
+          "standard_reference": "PCI DSS v4.0 Requirement 4.2 & OWASP API Security Top 10",
+          "quote": "curl -G \"$BASE/alerts/saveLimit\" ... --data 'cardId=demo-42&amount=50000&enabled=1'",
+          "description": "Уязвимость безопасности: передача идентификатора карты и параметров настройки через GET query-параметры приводит к их утечке в access-логи веб-серверов, прокси-серверов и историю браузера. Кроме того, в спецификации указан 'Content-Type: application/json', но следом сказано 'Тело не используется' — прямое противоречие внутри раздела API.",
+          "recommendation": "Перенести передачу параметров в тело запроса (Request Body) в формате JSON: {\"amount\": 50000, \"enabled\": 1}.",
+          "proposed_fix": "Body: {\"amount\": 50000, \"enabled\": 1}\nHeaders: Content-Type: application/json"
+        }
+      ],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-012",
+      "original_id": "API-LOGIC-1",
+      "summary": "Логика API: Проверить пользовательскую сессию.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-013",
+      "original_id": "API-LOGIC-2",
+      "summary": "Логика API: Проверить принадлежность карты клиенту.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-014",
+      "original_id": "API-LOGIC-3",
+      "summary": "Логика API: Проверить сумму и переключатель.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-015",
+      "original_id": "API-LOGIC-4",
+      "summary": "Логика API: Заменить настройку и вернуть результат сохранения.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-016",
+      "original_id": "API-LOGIC-5",
+      "summary": "Логика API: При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-017",
+      "original_id": "HTTP-200",
+      "summary": "HTTP Статус 200: Ответ в случае успешного выполнения метода.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    },
+    {
+      "requirement_id": "REQ-018",
+      "original_id": "HTTP-400",
+      "summary": "HTTP Статус 400: Ответ в случае, если параметры запроса заполнены неверно.",
+      "status": "PASS",
+      "overall_score": 8.0,
+      "criteria": [
+        {
+          "criterion": "Unambiguous",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ однозначности формулировок и отсутствия двусмысленностей",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Verifiable",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ проверяемости и возможности составления критериев приемки",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        },
+        {
+          "criterion": "Complete",
+          "score": 8,
+          "status": "PASS",
+          "explanation": "Анализ полноты граничных условий и исключительных ситуаций",
+          "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.5"
+        }
+      ],
+      "defects": [],
+      "bdd_scenarios": []
+    }
+  ],
+  "contradictions": [
+    {
+      "req_a_id": "REQ-005",
+      "req_b_id": "REQ-006",
+      "quote_a": "На карту приходится максимум один такой push за календарный месяц.",
+      "quote_b": "При изменении порога... следующее достижение вызывает push независимо от истории предыдущей настройки.",
+      "description": "Логический конфликт лимитов уведомлений: Ф-3 накладывает жесткое ограничение (не более 1 push на карту в календарный месяц), а Ф-4 требует отправлять push при каждом новом достижении после смены порога без оглядки на историю. В случае изменения порога в том же месяце поведение системы не определено.",
+      "recommendation": "Добавить в Ф-3 исключение: 'за исключением случаев изменения порога держателем карты согласно Ф-4'."
+    }
+  ],
+  "systemic_defects": [
+    {
+      "defect_id": "DEF-SYS-001",
+      "requirement_id": "REQ-009",
+      "severity": "MAJOR",
+      "criterion": "FinTech Data Model Precision",
+      "standard_reference": "ISO/IEC/IEEE 29148:2018 (Data Completeness)",
+      "quote": "Хранить сумму покупки в тиынах, признак отправки и порог в тенге.",
+      "description": "Риск ошибок округления и неконсистентности валютных расчетов: расходы хранятся в тиынах (минорные единицы), а порог хранится и задается в целых тенге (мажорные единицы). Не специфицирован алгоритм сравнения (приведение к тиынам до сравнения или деление на 100 с плавающей точкой).",
+      "recommendation": "Явно зафиксировать в ТЗ: сравнение производится строго в целых тиынах: (expenses_tiyn >= limit_kzt * 100) без использования типов float/double.",
+      "proposed_fix": null
+    },
+    {
+      "defect_id": "DEF-SYS-002",
+      "requirement_id": "REQ-007",
+      "severity": "MAJOR",
+      "criterion": "Traceability & Completeness",
+      "standard_reference": "ISO/IEC/IEEE 29148:2018 п. 5.2.6 (Traceability)",
+      "quote": "Sequence Diagram: Процессинг → сервис расходов ... Сервис расходов → push",
+      "description": "Неполнота интеграционного взаимодействия: на диаграмме не отражены сценарии ошибок (отказ сервиса настроек при получении порога, сбой push-сервиса, повторная доставка события). В ТЗ заявлена идемпотентность ('сохраняет исходный итог'), но механизм дедупликации по transaction_id не описан.",
+      "recommendation": "Дополнить Sequence Diagram ветками alt/opt с негативными сценариями и описать ключ идемпотентности (idempotency key).",
+      "proposed_fix": null
+    }
+  ],
+  "summary": {
+    "total_requirements": 18,
+    "passed_requirements": 13,
+    "warning_requirements": 2,
+    "failed_requirements": 3,
+    "total_defects": 8,
+    "critical_defects": 4,
+    "major_defects": 4,
+    "minor_defects": 0,
+    "rqi_score": 16.0,
+    "verdict": "🔴 REJECTED / НЕ ГОТОВО К РАЗРАБОТКЕ И ТЕСТИРОВАНИЮ",
+    "go_no_go_reasoning": "Документ содержит 4 критических дефектов и 1 архитектурных противоречий. Передача в разработку приведёт к каскадным ошибкам в процессинге, уязвимостям безопасности и срыву сроков интеграционного тестирования.",
+    "top_priority_fixes": [
+      "1. Заменить метод GET /alerts/saveLimit на PUT /api/v1/cards/{cardId}/limits и перенести параметры из Query в JSON Request Body (критично для безопасности PCI DSS).",
+      "2. Исправить HTTP-статусы в REST API: убрать возврат HTTP 200 при ошибке бизнес-валидации, использовать стандартные 400/422.",
+      "3. Устранить логический конфликт между Ф-3 (максимум 1 push в месяц) и Ф-4 (push при каждом повышении лимита).",
+      "4. Детализировать обработку возвратов (Ф-2) для покупок предыдущих месяцев: влияет ли возврат на отправку push текущего месяца.",
+      "5. Зафиксировать формат точности денежных расчетов (сравнение строго в тиынах, без потери точности)."
+    ]
+  }
+}

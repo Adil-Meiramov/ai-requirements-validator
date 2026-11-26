@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpecGuard AI — Отчёт о проверке требований: requirements.md</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --border: #334155;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+        }
+        h1 { margin: 0 0 8px 0; font-size: 24px; }
+        .subtitle { color: var(--text-muted); font-size: 14px; }
+        .badge {
+            padding: 4px 12px; border-radius: 9999px; font-weight: bold; font-size: 12px; display: inline-block;
+        }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+        }
+        .stat-val { font-size: 28px; font-weight: bold; margin-top: 4px; }
+        .card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px;
+        }
+        th, td {
+            text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+        }
+        th { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); }
+        .quote {
+            background: rgba(0, 0, 0, 0.3); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 8px 0; font-style: italic; color: #cbd5e1;
+        }
+        .diff {
+            background: #092e20; color: #4ade80; padding: 8px 12px; border-radius: 4px; font-family: monospace; font-size: 13px; margin: 6px 0;
+        }
+        .btn {
+            background: var(--accent); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500;
+        }
+        @media print {
+            body { background: white; color: black; }
+            .card, .stat-card { border: 1px solid #ccc; background: white; color: black; }
+            .quote { background: #f1f5f9; color: black; border-left-color: #0284c7; }
+            .btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>🛡️ SpecGuard AI — Отчёт валидации требований</h1>
+                <div class="subtitle">Документ: <strong>requirements.md</strong> | Дата: 2026-11-26 15:46:42 | Версия: SpecGuard AI v1.0.0 (git: bcchub-fintech-2026)</div>
+            </div>
+            <div>
+                <button class="btn" onclick="window.print()">🖨️ Экспорт в PDF</button>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="subtitle">Индекс качества (RQI)</div>
+                <div class="stat-val" style="color: #ef4444">16.0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="subtitle">Всего требований</div>
+                <div class="stat-val">18</div>
+            </div>
+            <div class="stat-card">
+                <div class="subtitle">Критических дефектов</div>
+                <div class="stat-val" style="color: var(--danger)">4</div>
+            </div>
+            <div class="stat-card">
+                <div class="subtitle">Итоговый вердикт</div>
+                <div style="margin-top: 8px;"><span class="badge badge-danger">🔴 REJECTED / НЕ ГОТОВО К РАЗРАБОТКЕ И ТЕСТИРОВАНИЮ</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🚨 Приоритетные действия (Top Action Items)</h2>
+            <p style="color: #cbd5e1;">Документ содержит 4 критических дефектов и 1 архитектурных противоречий. Передача в разработку приведёт к каскадным ошибкам в процессинге, уязвимостям безопасности и срыву сроков интеграционного тестирования.</p>
+            <ul>
+                <li>1. Заменить метод GET /alerts/saveLimit на PUT /api/v1/cards/{cardId}/limits и перенести параметры из Query в JSON Request Body (критично для безопасности PCI DSS).</li><li>2. Исправить HTTP-статусы в REST API: убрать возврат HTTP 200 при ошибке бизнес-валидации, использовать стандартные 400/422.</li><li>3. Устранить логический конфликт между Ф-3 (максимум 1 push в месяц) и Ф-4 (push при каждом повышении лимита).</li><li>4. Детализировать обработку возвратов (Ф-2) для покупок предыдущих месяцев: влияет ли возврат на отправку push текущего месяца.</li><li>5. Зафиксировать формат точности денежных расчетов (сравнение строго в тиынах, без потери точности).</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>⚔️ Матрица взаимных противоречий (Cross-Spec Contradictions)</h2>
+            <table>
+                <thead>
+                    <tr><th>Требование A</th><th>Требование B</th><th>Суть противоречия</th><th>Рекомендация</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>REQ-005</b><div class='quote'>На карту приходится максимум один такой push за календарный месяц.</div></td><td><b>REQ-006</b><div class='quote'>При изменении порога... следующее достижение вызывает push независимо от истории предыдущей настройки.</div></td><td>Логический конфликт лимитов уведомлений: Ф-3 накладывает жесткое ограничение (не более 1 push на карту в календарный месяц), а Ф-4 требует отправлять push при каждом новом достижении после смены порога без оглядки на историю. В случае изменения порога в том же месяце поведение системы не определено.</td><td>Добавить в Ф-3 исключение: 'за исключением случаев изменения порога держателем карты согласно Ф-4'.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>📋 Детальный реестр требований и выявленные дефекты</h2>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Исходный ID</th><th>Раздел</th><th>Статус</th><th>Оценка</th><th>Дефекты и рекомендации</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>REQ-001</b></td><td><code>—</code></td><td>[Дизайн процесса UI] Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», с...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-002</b></td><td><code>—</code></td><td>[BPMN схема процесса] Проведение покупки → пересчёт расходов → проверка порога → при достижении отправ...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-003</b></td><td><code>Ф-1</code></td><td>Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию у...</td><td><span class='badge badge-warning'>WARN</span></td><td>6.0/10</td><td><div style='margin-bottom:8px;'><span class='badge badge-warning'>MAJOR</span> <b>Unambiguous / Complete</b>: Не указано поведение при наличии нескольких карт у клиента (порог на каждую карту отдельно или суммарный по клиенту). Не описано, что происходит при смене статуса карты на неактивную/заблокированную.<div class='quote'>«Держатель активной карты KZT задаёт целый порог»</div></div></td></tr><tr><td><b>REQ-004</b></td><td><code>Ф-2</code></td><td>Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возвра...</td><td><span class='badge badge-danger'>FAIL</span></td><td>4.0/10</td><td><div style='margin-bottom:8px;'><span class='badge badge-danger'>CRITICAL</span> <b>Verifiable / Feasible</b>: Не специфицирован межмесячный возврат: если покупка была 31 января, а возврат пришел 5 февраля, пересчитывается ли закрытый январь? Что происходит со счетчиком пуша января, если сумма снова опустилась ниже порога?<div class='quote'>«Возврат уменьшает расходы месяца исходной покупки»</div></div></td></tr><tr><td><b>REQ-005</b></td><td><code>Ф-3</code></td><td>Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. ...</td><td><span class='badge badge-danger'>FAIL</span></td><td>4.0/10</td><td><div style='margin-bottom:8px;'><span class='badge badge-danger'>CRITICAL</span> <b>Consistent</b>: Прямое противоречие с требованием Ф-4: Ф-4 гласит, что при смене порога следующее достижение вызывает push независимо от истории. Если клиент уже получил push и повысил порог, получит ли он второй push?<div class='quote'>«На карту приходится максимум один такой push за календарный месяц.»</div></div></td></tr><tr><td><b>REQ-006</b></td><td><code>Ф-4</code></td><td>При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижени...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-007</b></td><td><code>—</code></td><td>[Sequence Diagram] Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: по...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-008</b></td><td><code>НФТ</code></td><td>[Нефункциональные требования] Сервис передаёт push на отправку в течение минуты после получения события....</td><td><span class='badge badge-warning'>WARN</span></td><td>6.0/10</td><td><div style='margin-bottom:8px;'><span class='badge badge-warning'>MAJOR</span> <b>Verifiable</b>: Непроверяемое нефункциональное требование: не указан процентиль SLA (например, 99.9% событий), не описано поведение при недоступности push-шлюза (retry policy, DLQ).<div class='quote'>«Сервис передаёт push на отправку в течение минуты после получения события.»</div></div></td></tr><tr><td><b>REQ-009</b></td><td><code>DATA</code></td><td>[Требования к данным] Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиын...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-010</b></td><td><code>INT</code></td><td>[Требования к интеграции] Приложение читает и сохраняет настройки через дочерний документ «Уведомление о р...</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-011</b></td><td><code>API-SPEC</code></td><td>Спецификация API: | **REST type** | GET |</td><td><span class='badge badge-danger'>FAIL</span></td><td>3.0/10</td><td><div style='margin-bottom:8px;'><span class='badge badge-danger'>CRITICAL</span> <b>Architectural Integrity / REST RFC 7231</b>: Грубейшее нарушение стандартов REST API: метод GET объявлен для изменения данных (сохранения порога). GET-запросы по спецификации HTTP ОБЯЗАНЫ быть безопасными (safe) и не менять состояние сервера. Изменение лимита должно производиться через POST или PUT/PATCH.<div class='quote'>«REST type | GET ... Request URL: /alerts/saveLimit»</div><div class='diff'>Auto-Fix: REST type: PUT
+Request URL: /api/v1/cards/{cardId}/alerts/limit
+Request Body: {"amount": 50000, "enabled": true}</div></div><div style='margin-bottom:8px;'><span class='badge badge-danger'>CRITICAL</span> <b>FinTech Security & PCI DSS</b>: Уязвимость безопасности: передача идентификатора карты и параметров настройки через GET query-параметры приводит к их утечке в access-логи веб-серверов, прокси-серверов и историю браузера. Кроме того, в спецификации указан 'Content-Type: application/json', но следом сказано 'Тело не используется' — прямое противоречие внутри раздела API.<div class='quote'>«curl -G "$BASE/alerts/saveLimit" ... --data 'cardId=demo-42&amount=50000&enabled=1'»</div><div class='diff'>Auto-Fix: Body: {"amount": 50000, "enabled": 1}
+Headers: Content-Type: application/json</div></div></td></tr><tr><td><b>REQ-012</b></td><td><code>API-LOGIC-1</code></td><td>Логика API: Проверить пользовательскую сессию.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-013</b></td><td><code>API-LOGIC-2</code></td><td>Логика API: Проверить принадлежность карты клиенту.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-014</b></td><td><code>API-LOGIC-3</code></td><td>Логика API: Проверить сумму и переключатель.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-015</b></td><td><code>API-LOGIC-4</code></td><td>Логика API: Заменить настройку и вернуть результат сохранения.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-016</b></td><td><code>API-LOGIC-5</code></td><td>Логика API: При отклонении суммы вернуть прежнее состояние и результат ERROR.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-017</b></td><td><code>HTTP-200</code></td><td>HTTP Статус 200: Ответ в случае успешного выполнения метода.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr><tr><td><b>REQ-018</b></td><td><code>HTTP-400</code></td><td>HTTP Статус 400: Ответ в случае, если параметры запроса заполнены неверно.</td><td><span class='badge badge-success'>PASS</span></td><td>8.0/10</td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
